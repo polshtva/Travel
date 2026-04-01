@@ -133,6 +133,71 @@
                 </div>
                 @endif
 
+                <!-- Фотоальбомы -->
+                <div class="mb-8 p-4 bg-gray-50/50 rounded-2xl">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                            📸 Фотоальбомы
+                        </h2>
+                        <div class="flex gap-3">
+                            <a href="{{ route('albums.create', ['trip_id' => $trip->id]) }}"
+                               class="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-4 py-2 rounded-xl text-sm hover:from-amber-600 hover:to-orange-600 transition-all">
+                                + Новый альбом
+                            </a>
+                            @if($trip->albums->count() > 0)
+                                <a href="{{ route('albums.index') }}"
+                                   class="text-amber-600 hover:text-amber-700 text-sm font-medium px-4 py-2 border border-amber-200 rounded-xl hover:bg-amber-50 transition-all">
+                                    Все альбомы →
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+
+                    @if($trip->albums->count() > 0)
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            @foreach($trip->albums->take(3) as $album)
+                                <a href="{{ route('albums.show', $album) }}"
+                                   class="group bg-white rounded-xl overflow-hidden hover:shadow-lg transition-all border border-gray-200 hover:border-amber-300">
+                                    <div class="aspect-square bg-gray-200 relative">
+                                        <img src="{{ $album->cover_url }}"
+                                             alt="{{ $album->title }}"
+                                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                        <div class="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded-full">
+                                            📷 {{ $album->photos_count }}
+                                        </div>
+                                    </div>
+                                    <div class="p-3">
+                                        <h3 class="font-medium text-gray-800 group-hover:text-amber-600 transition-colors">
+                                            {{ $album->title }}
+                                        </h3>
+                                        @if($album->description)
+                                            <p class="text-xs text-gray-500 mt-1 line-clamp-2">{{ $album->description }}</p>
+                                        @endif
+                                    </div>
+                                </a>
+                            @endforeach
+                        </div>
+
+                        @if($trip->albums->count() > 3)
+                            <div class="mt-4 text-center">
+                                <a href="{{ route('albums.index') }}"
+                                   class="text-amber-600 hover:text-amber-700 text-sm">
+                                    Показать все {{ $trip->albums->count() }} альбомов →
+                                </a>
+                            </div>
+                        @endif
+                    @else
+                        <div class="text-center py-8 bg-white rounded-xl">
+                            <div class="text-5xl mb-3">📸</div>
+                            <p class="text-gray-500 mb-3">У этого путешествия пока нет фотоальбомов</p>
+                            <a href="{{ route('albums.create', ['trip_id' => $trip->id]) }}"
+                               class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl hover:from-amber-600 hover:to-orange-600 transition-all">
+                                Создать первый альбом
+                            </a>
+                        </div>
+                    @endif
+                </div>
+
                 <div class="flex gap-3 pt-6 border-t border-gray-200">
                     <a href="{{ route('trips.edit', $trip) }}"
                        class="px-6 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl hover:from-amber-600 hover:to-orange-600 transition-all">
@@ -145,74 +210,6 @@
                     </button>
                 </div>
             </div>
-            <!-- Фотоальбомы -->
-@if($trip->albums->count() > 0)
-<div class="mb-8">
-    <div class="flex justify-between items-center mb-4">
-        <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
-            📸 Фотоальбомы
-        </h2>
-        <a href="{{ route('albums.index', $trip) }}"
-           class="text-amber-600 hover:text-amber-700 text-sm font-medium">
-            Все альбомы →
-        </a>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        @foreach($trip->albums->take(3) as $album)
-            <a href="{{ route('albums.show', [$trip, $album]) }}"
-               class="group bg-gray-50 rounded-xl overflow-hidden hover:shadow-lg transition-all">
-                <div class="aspect-square bg-gray-200 relative">
-                    <img src="{{ $album->cover_url }}"
-                         alt="{{ $album->title }}"
-                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                    <div class="absolute bottom-2 right-2 bg-black/50 text-white text-xs px-2 py-1 rounded-full">
-                        📷 {{ $album->photos_count }}
-                    </div>
-                </div>
-                <div class="p-3">
-                    <h3 class="font-medium text-gray-800 group-hover:text-amber-600 transition-colors">
-                        {{ $album->title }}
-                    </h3>
-                    @if($album->description)
-                        <p class="text-xs text-gray-500 mt-1 line-clamp-2">{{ $album->description }}</p>
-                    @endif
-                </div>
-            </a>
-        @endforeach
-    </div>
-
-    @if($trip->albums->count() > 3)
-        <div class="mt-4 text-center">
-            <a href="{{ route('albums.index', $trip) }}"
-               class="text-amber-600 hover:text-amber-700 text-sm">
-                Показать все {{ $trip->albums->count() }} альбомов →
-            </a>
-        </div>
-    @endif
-</div>
-@else
-<div class="mb-8">
-    <div class="flex justify-between items-center mb-4">
-        <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
-            📸 Фотоальбомы
-        </h2>
-        <a href="{{ route('albums.create', $trip) }}"
-           class="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-4 py-2 rounded-xl text-sm hover:from-amber-600 hover:to-orange-600 transition-all">
-            + Создать альбом
-        </a>
-    </div>
-
-    <div class="text-center py-8 bg-gray-50 rounded-xl">
-        <div class="text-5xl mb-3">📸</div>
-        <p class="text-gray-500 mb-3">У этого путешествия пока нет фотоальбомов</p>
-        <a href="{{ route('albums.create', $trip) }}"
-           class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl hover:from-amber-600 hover:to-orange-600 transition-all">
-            Создать первый альбом
-        </a>
-    </div>
-</div>
-@endif
         </div>
     </div>
 </div>

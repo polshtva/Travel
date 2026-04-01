@@ -4,143 +4,84 @@ namespace App\Http\Controllers;
 
 use App\Models\Album;
 use App\Models\Photo;
-use App\Models\Trip;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Drivers\Gd\Driver;
 
 class PhotoController extends Controller
 {
-    /**
-     * Показать форму загрузки фото
-     */
-    public function create(Trip $trip, Album $album)
+    public function store(Request $request, Album $album)
     {
-        if ($trip->user_id !== Auth::id() || $album->trip_id !== $trip->id) {
+        if ($album->user_id !== Auth::id()) {
             abort(403);
         }
 
-        return view('photos.create', compact('trip', 'album'));
-    }
-
-    /**
-     * Загрузить фото
-     */
-    public function store(Request $request, Trip $trip, Album $album)
-    {
-        if ($trip->user_id !== Auth::id() || $album->trip_id !== $trip->id) {
-            abort(403);
-        }
-
-        $validated = $request->validate([
+        $request->validate([
             'photos' => 'required|array',
-            'photos.*' => 'image|mimes:jpeg,png,jpg,gif|max:10240', // 10MB
-            'title' => 'nullable|string|max:255',
-            'description' => 'nullable|string',
-            'photo_date' => 'nullable|date',
-            'location' => 'nullable|string|max:255',
+            'photos.*' => 'image|mimes:jpeg,png,jpg,gif|max:5120'
         ]);
 
         $uploadedPhotos = [];
+        $manager = new ImageManager(new Driver());
 
-        foreach ($request->file('photos') as $index => $photo) {
-            // Оригинальное фото
-            $originalPath = $photo->store('photos/original', 'public');
+        foreach ($request->file('photos') as $file) {
+            // Сохраняем оригинал
+            $originalPath = $file->store('albums/' . $album->id . '/originals', 'public');
+            $originalFullPath = Storage::disk('public')->path($originalPath);
 
             // Создаем миниатюру
-            $thumbnailPath = 'photos/thumbnails/' . basename($originalPath);
-            $thumbnail = Image::make($photo)
-                ->fit(300, 300)
-                ->encode('jpg', 80);
-            Storage::disk('public')->put($thumbnailPath, $thumbnail);
+            $thumbnailName = uniqid() . '.jpg';
+            $thumbnailPath = 'albums/' . $album->id . '/thumbnails/' . $thumbnailName;
+            $thumbnailFullPath = Storage::disk('public')->path($thumbnailPath);
 
-            // Сохраняем в базу
-            $photoModel = Photo::create([
-                'user_id' => Auth::id(),
+            if (!file_exists(dirname($thumbnailFullPath))) {
+                mkdir(dirname($thumbnailFullPath), 0755, true);
+            }
+
+            try {
+                $image = $manager->read($originalFullPath);
+                $image->cover(300, 300);
+                $image->save($thumbnailFullPath, 80);
+            } catch (\Exception $e) {
+                $thumbnailPath = $originalPath;
+            }
+
+            // Создаем запись в БД
+            $photo = Photo::create([
                 'album_id' => $album->id,
-                'trip_id' => $trip->id,
-                'title' => $request->title ?? 'Фото ' . ($index + 1),
-                'description' => $request->description,
+                'user_id' => Auth::id(),
+                'trip_id' => $album->trip_id,
                 'photo_path' => $originalPath,
                 'thumbnail_path' => $thumbnailPath,
-                'photo_date' => $request->photo_date,
-                'location' => $request->location,
-                'sort_order' => $album->photos()->count() + $index,
+                'sort_order' => $album->photos()->count()
             ]);
 
-            $uploadedPhotos[] = $photoModel;
+            $uploadedPhotos[] = $photo;
         }
 
-        // Если это первое фото в альбоме и нет обложки, устанавливаем его как обложку
+        // Если это первое фото, делаем его обложкой
         if ($album->photos()->count() == count($uploadedPhotos) && !$album->cover_photo) {
-            $album->cover_photo = $uploadedPhotos[0]->thumbnail_path;
-            $album->save();
+            $album->update(['cover_photo' => $uploadedPhotos[0]->thumbnail_path]);
         }
 
-        return redirect()->route('albums.show', [$trip, $album])
-            ->with('success', 'Фотографии загружены!');
+        return response()->json(['success' => true, 'photos' => $uploadedPhotos]);
     }
 
-    /**
-     * Редактировать фото
-     */
-    public function edit(Trip $trip, Album $album, Photo $photo)
+    public function destroy(Photo $photo)
     {
-        if ($trip->user_id !== Auth::id() || $album->trip_id !== $trip->id || $photo->album_id !== $album->id) {
+        if ($photo->album->user_id !== Auth::id()) {
             abort(403);
         }
 
-        return view('photos.edit', compact('trip', 'album', 'photo'));
-    }
-
-    /**
-     * Обновить фото
-     */
-    public function update(Request $request, Trip $trip, Album $album, Photo $photo)
-    {
-        if ($trip->user_id !== Auth::id() || $album->trip_id !== $trip->id || $photo->album_id !== $album->id) {
-            abort(403);
-        }
-
-        $validated = $request->validate([
-            'title' => 'nullable|string|max:255',
-            'description' => 'nullable|string',
-            'photo_date' => 'nullable|date',
-            'location' => 'nullable|string|max:255',
-        ]);
-
-        $photo->update($validated);
-
-        return redirect()->route('albums.show', [$trip, $album])
-            ->with('success', 'Информация о фото обновлена!');
-    }
-
-    /**
-     * Удалить фото
-     */
-    public function destroy(Trip $trip, Album $album, Photo $photo)
-    {
-        if ($trip->user_id !== Auth::id() || $album->trip_id !== $trip->id || $photo->album_id !== $album->id) {
-            abort(403);
-        }
-
-        // Удаляем файлы
         Storage::disk('public')->delete($photo->photo_path);
-        if ($photo->thumbnail_path) {
+        if ($photo->thumbnail_path && $photo->thumbnail_path !== $photo->photo_path) {
             Storage::disk('public')->delete($photo->thumbnail_path);
         }
 
         $photo->delete();
 
-        // Если это была обложка, устанавливаем новую
-        if ($album->cover_photo == $photo->thumbnail_path) {
-            $newCover = $album->photos()->first();
-            $album->cover_photo = $newCover ? $newCover->thumbnail_path : null;
-            $album->save();
-        }
-
-        return redirect()->route('albums.show', [$trip, $album])
-            ->with('success', 'Фото удалено!');
+        return response()->json(['success' => true]);
     }
 }

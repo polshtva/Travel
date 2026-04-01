@@ -29,12 +29,18 @@ class User extends Authenticatable
         ];
     }
 
-    /**
-     * Связь "один ко многим" с моделью Trip
-     * Один пользователь может иметь много путешествий
-     */
-    public function trips()
+   public function trips()
     {
         return $this->hasMany(Trip::class);
+    }
+
+    public function albums()
+    {
+        return $this->hasMany(Album::class);
+    }
+
+    public function photos()
+    {
+        return $this->hasMany(Photo::class);
     }
 }

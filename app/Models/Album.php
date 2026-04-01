@@ -13,56 +13,45 @@ class Album extends Model
         'trip_id',
         'title',
         'description',
-        'cover_photo'
+        'cover_photo',  // ← у вас cover_photo, а не cover_image
+        'is_public'     // добавьте это поле в миграцию
     ];
 
-    /**
-     * Связь с пользователем 1:1
-     */
+    protected $casts = [
+        'is_public' => 'boolean',
+    ];
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Связь с путешествием 1:1???
-     */
     public function trip(): BelongsTo
     {
         return $this->belongsTo(Trip::class);
     }
 
-    /**
-     * Связь с фотографиями 1:m
-     */
     public function photos(): HasMany
     {
         return $this->hasMany(Photo::class)->orderBy('sort_order');
     }
 
-    /**
-     * Получить количество фотографий в альбоме
-     */
     public function getPhotosCountAttribute(): int
     {
         return $this->photos()->count();
     }
 
-    /**
-     * Получить URL обложки
-     */
     public function getCoverUrlAttribute(): string
     {
         if ($this->cover_photo) {
             return asset('storage/' . $this->cover_photo);
         }
 
-        // Если нет обложки, берем первую фотографию
         $firstPhoto = $this->photos()->first();
         if ($firstPhoto) {
-            return asset('storage/' . $firstPhoto->thumbnail_path ?? $firstPhoto->photo_path);
+            return asset('storage/' . ($firstPhoto->thumbnail_path ?: $firstPhoto->photo_path));
         }
 
-        return asset('images/default-album.jpg');
+        return 'https://via.placeholder.com/300x200?text=No+Photo';
     }
 }

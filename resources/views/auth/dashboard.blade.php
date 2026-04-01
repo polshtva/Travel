@@ -7,9 +7,8 @@
 @section('content')
 <div class="min-h-screen bg-gradient-to-br from-sky-400 via-amber-100 to-orange-200 py-12 px-4">
     <div class="max-w-5xl mx-auto">
-        <!-- Профиль пользователя -->
+        <!-- ==================== ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ ==================== -->
         <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl overflow-hidden mb-8">
-            <!-- Декоративная шапка -->
             <div class="h-32 bg-gradient-to-r from-amber-400 via-orange-500 to-amber-400 relative">
                 <div class="absolute -bottom-12 left-8">
                     <div class="w-24 h-24 bg-white rounded-2xl shadow-lg flex items-center justify-center text-4xl border-4 border-white">
@@ -45,6 +44,7 @@
             </div>
         </div>
 
+        <!-- ==================== FLASH СООБЩЕНИЯ ==================== -->
         @if(session('success'))
             <div class="mb-6 p-4 bg-green-50 border-l-4 border-green-500 rounded-r-xl animate-slide-down">
                 <div class="flex items-center gap-2 text-green-700">
@@ -63,35 +63,36 @@
             </div>
         @endif
 
-        <!-- Статистика -->
+        <!-- ==================== СТАТИСТИКА ==================== -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
             <div class="bg-white rounded-2xl p-6 shadow-md hover:shadow-xl transition-all text-center group cursor-pointer">
                 <div class="text-4xl mb-3 group-hover:scale-110 transition-transform">✈️</div>
-                <div class="text-2xl font-bold text-gray-800">{{ App\Models\Trip::where('user_id', Auth::id())->count() }}</div>
+                <div class="text-2xl font-bold text-gray-800">{{ \App\Models\Trip::where('user_id', Auth::id())->count() }}</div>
                 <div class="text-sm text-gray-500">Путешествий</div>
             </div>
 
             <div class="bg-white rounded-2xl p-6 shadow-md hover:shadow-xl transition-all text-center group cursor-pointer">
                 <div class="text-4xl mb-3 group-hover:scale-110 transition-transform">🌍</div>
-                <div class="text-2xl font-bold text-gray-800">{{ App\Models\Trip::where('user_id', Auth::id())->distinct('country')->count('country') }}</div>
+                <div class="text-2xl font-bold text-gray-800">{{ \App\Models\Trip::where('user_id', Auth::id())->distinct('country')->count('country') }}</div>
                 <div class="text-sm text-gray-500">Стран</div>
             </div>
 
             <div class="bg-white rounded-2xl p-6 shadow-md hover:shadow-xl transition-all text-center group cursor-pointer">
-                <div class="text-4xl mb-3 group-hover:scale-110 transition-transform">🎒</div>
-                <div class="text-2xl font-bold text-gray-800">{{ App\Models\Trip::where('user_id', Auth::id())->where('status', 'planning')->count() }}</div>
-                <div class="text-sm text-gray-500">Планируется</div>
+                <div class="text-4xl mb-3 group-hover:scale-110 transition-transform">📸</div>
+                <div class="text-2xl font-bold text-gray-800">{{ \App\Models\Album::where('user_id', Auth::id())->count() }}</div>
+                <div class="text-sm text-gray-500">Альбомов</div>
             </div>
 
             <div class="bg-white rounded-2xl p-6 shadow-md hover:shadow-xl transition-all text-center group cursor-pointer">
-                <div class="text-4xl mb-3 group-hover:scale-110 transition-transform">✅</div>
-                <div class="text-2xl font-bold text-gray-800">{{ App\Models\Trip::where('user_id', Auth::id())->where('status', 'completed')->count() }}</div>
-                <div class="text-sm text-gray-500">Завершено</div>
+                <div class="text-4xl mb-3 group-hover:scale-110 transition-transform">🖼️</div>
+                <div class="text-2xl font-bold text-gray-800">{{ \App\Models\Photo::where('user_id', Auth::id())->count() }}</div>
+                <div class="text-sm text-gray-500">Фотографий</div>
             </div>
         </div>
 
+        <!-- ==================== ОСНОВНОЙ КОНТЕНТ ==================== -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <!-- Левая колонка - Быстрые действия -->
+            <!-- ========== ЛЕВАЯ КОЛОНКА - БЫСТРЫЕ ДЕЙСТВИЯ ========== -->
             <div class="lg:col-span-1">
                 <div class="bg-white rounded-2xl p-6 shadow-md sticky top-4">
                     <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
@@ -102,25 +103,28 @@
                             <span class="text-2xl group-hover:scale-110 transition-transform">✈️</span>
                             <span class="font-medium text-gray-700 group-hover:text-amber-600">Новое путешествие</span>
                         </a>
-                        <a href="#" class="flex items-center gap-3 p-3 rounded-xl hover:bg-amber-50 transition-all group">
+                        <a href="{{ route('albums.create') }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-amber-50 transition-all group">
+                            <span class="text-2xl group-hover:scale-110 transition-transform">📸</span>
+                            <span class="font-medium text-gray-700 group-hover:text-amber-600">Создать альбом</span>
+                        </a>
+                        <a href="#travel" class="flex items-center gap-3 p-3 rounded-xl hover:bg-amber-50 transition-all group">
                             <span class="text-2xl group-hover:scale-110 transition-transform">📍</span>
                             <span class="font-medium text-gray-700 group-hover:text-amber-600">Мои маршруты</span>
-                        </a>
-                        <a href="#" class="flex items-center gap-3 p-3 rounded-xl hover:bg-amber-50 transition-all group">
-                            <span class="text-2xl group-hover:scale-110 transition-transform">📸</span>
-                            <span class="font-medium text-gray-700 group-hover:text-amber-600">Фотоальбомы</span>
                         </a>
                         <a href="#" class="flex items-center gap-3 p-3 rounded-xl hover:bg-amber-50 transition-all group">
                             <span class="text-2xl group-hover:scale-110 transition-transform">✏️</span>
                             <span class="font-medium text-gray-700 group-hover:text-amber-600">Редактировать профиль</span>
                         </a>
                     </div>
+
+
                 </div>
             </div>
 
-            <!-- Правая колонка - Мои путешествия -->
-            <div class="lg:col-span-2">
-                <div class="bg-white rounded-2xl p-6 shadow-md mb-6">
+            <!-- ========== ПРАВАЯ КОЛОНКА - ПУТЕШЕСТВИЯ И АЛЬБОМЫ ========== -->
+            <div class="lg:col-span-2 space-y-6" id="travel">
+                <!-- БЛОК: МОИ ПУТЕШЕСТВИЯ -->
+                <div class="bg-white rounded-2xl p-6 shadow-md">
                     <div class="flex justify-between items-center mb-4">
                         <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
                             ✈️ Мои путешествия
@@ -131,52 +135,58 @@
                     </div>
 
                     @php
-                        $trips = App\Models\Trip::where('user_id', Auth::id())->orderBy('start_date', 'desc')->take(3)->get();
+                        $trips = \App\Models\Trip::where('user_id', Auth::id())
+                            ->orderBy('start_date', 'desc')
+                            ->take(3)
+                            ->get();
                     @endphp
 
                     @if($trips->count() > 0)
                         <div class="space-y-4">
                             @foreach($trips as $trip)
-    <a href="{{ route('trips.show', $trip) }}" class="block border border-gray-200 rounded-xl p-4 hover:shadow-md transition-all hover:border-amber-200">
-        <div class="flex justify-between items-start">
-            <div class="flex-1">
-                <div class="flex items-center gap-2 mb-2">
-                    <h3 class="font-bold text-gray-800 text-lg">{{ $trip->title }}</h3>
-                    <span class="px-2 py-1 text-xs rounded-full
-                        @if($trip->status == 'planning') bg-yellow-100 text-yellow-800
-                        @elseif($trip->status == 'active') bg-green-100 text-green-800
-                        @elseif($trip->status == 'completed') bg-blue-100 text-blue-800
-                        @else bg-gray-100 text-gray-800 @endif">
-                        {{ $trip->status == 'planning' ? '📅 Планируется' : ($trip->status == 'active' ? '🚀 В пути' : ($trip->status == 'completed' ? '✅ Завершено' : '❌ Отменено')) }}
-                    </span>
-                </div>
-                <p class="text-gray-600 text-sm flex items-center gap-1">
-                    📍 {{ $trip->city }}, {{ $trip->country }}
-                </p>
-                <p class="text-gray-500 text-xs mt-1 flex items-center gap-1">
-                    📅 {{ \Carbon\Carbon::parse($trip->start_date)->format('d.m.Y') }} - {{ \Carbon\Carbon::parse($trip->end_date)->format('d.m.Y') }}
-                    <span class="text-gray-400">({{ \Carbon\Carbon::parse($trip->start_date)->diffInDays(\Carbon\Carbon::parse($trip->end_date)) }} дней)</span>
-                </p>
+                                <a href="{{ route('trips.show', $trip) }}" class="block border border-gray-200 rounded-xl p-4 hover:shadow-md transition-all hover:border-amber-200">
+                                    <div class="flex justify-between items-start">
+                                        <div class="flex-1">
+                                            <div class="flex items-center gap-2 mb-2">
+                                                <h3 class="font-bold text-gray-800 text-lg">{{ $trip->title }}</h3>
+                                                <span class="px-2 py-1 text-xs rounded-full
+                                                    @if($trip->status == 'planning') bg-yellow-100 text-yellow-800
+                                                    @elseif($trip->status == 'active') bg-green-100 text-green-800
+                                                    @elseif($trip->status == 'completed') bg-blue-100 text-blue-800
+                                                    @else bg-gray-100 text-gray-800 @endif">
+                                                    {{ $trip->status == 'planning' ? '📅 Планируется' : ($trip->status == 'active' ? '🚀 В пути' : ($trip->status == 'completed' ? '✅ Завершено' : '❌ Отменено')) }}
+                                                </span>
+                                            </div>
+                                            <p class="text-gray-600 text-sm flex items-center gap-1">
+                                                📍 {{ $trip->city }}, {{ $trip->country }}
+                                            </p>
+                                            <p class="text-gray-500 text-xs mt-1 flex items-center gap-1">
+                                                📅 {{ $trip->start_date->format('d.m.Y') }} - {{ $trip->end_date->format('d.m.Y') }}
+                                                <span class="text-gray-400">({{ $trip->duration }})</span>
+                                            </p>
 
-                @if($trip->places_to_visit && is_array(json_decode($trip->places_to_visit, true)) && count(json_decode($trip->places_to_visit, true)) > 0)
-                    <div class="mt-2">
-                        <p class="text-xs text-gray-500 font-medium">📍 Хочу посетить:</p>
-                        <div class="flex flex-wrap gap-1 mt-1">
-                            @foreach(json_decode($trip->places_to_visit, true) as $place)
-                                <span class="text-xs bg-amber-50 text-amber-700 px-2 py-1 rounded-full">📌 {{ $place }}</span>
+                                            @if(count($trip->places_array) > 0)
+                                                <div class="mt-2">
+                                                    <p class="text-xs text-gray-500 font-medium">📍 Хочу посетить:</p>
+                                                    <div class="flex flex-wrap gap-1 mt-1">
+                                                        @foreach(array_slice($trip->places_array, 0, 3) as $place)
+                                                            <span class="text-xs bg-amber-50 text-amber-700 px-2 py-1 rounded-full">📌 {{ $place }}</span>
+                                                        @endforeach
+                                                        @if(count($trip->places_array) > 3)
+                                                            <span class="text-xs text-gray-400">+{{ count($trip->places_array) - 3 }}</span>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </a>
                             @endforeach
                         </div>
-                    </div>
-                @endif
-            </div>
-        </div>
-    </a>
-@endforeach
-                        </div>
 
-                        @if(App\Models\Trip::where('user_id', Auth::id())->count() > 3)
+                        @if(\App\Models\Trip::where('user_id', Auth::id())->count() > 3)
                         <div class="mt-4 text-center">
-                            <a href="#" class="text-amber-600 hover:text-amber-700 text-sm font-medium">Показать все путешествия →</a>
+                            <a href="{{ route('trips.index') }}" class="text-amber-600 hover:text-amber-700 text-sm font-medium">Показать все путешествия →</a>
                         </div>
                         @endif
                     @else
@@ -191,11 +201,64 @@
                     @endif
                 </div>
 
-            
+                <!-- БЛОК: ПОСЛЕДНИЕ ФОТОАЛЬБОМЫ -->
+                <div class="bg-white rounded-2xl p-6 shadow-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                            📸 Последние альбомы
+                        </h2>
+                        <a href="{{ route('albums.index') }}" class="text-amber-600 hover:text-amber-700 text-sm font-medium transition-colors">
+                            Все альбомы →
+                        </a>
+                    </div>
+
+                    @php
+                        $albums = \App\Models\Album::where('user_id', Auth::id())
+                            ->withCount('photos')
+                            ->orderBy('created_at', 'desc')
+                            ->take(3)
+                            ->get();
+                    @endphp
+
+                    @if($albums->count() > 0)
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            @foreach($albums as $album)
+                                <a href="{{ route('albums.show', $album) }}"
+                                   class="group relative overflow-hidden rounded-xl aspect-square bg-gray-100">
+                                    <img src="{{ $album->cover_url }}"
+                                         alt="{{ $album->title }}"
+                                         class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <div class="absolute bottom-3 left-3 right-3">
+                                            <h3 class="text-white font-bold text-sm truncate">{{ $album->title }}</h3>
+                                            <p class="text-white/80 text-xs">📸 {{ $album->photos_count }} фото</p>
+                                        </div>
+                                    </div>
+                                    @if($album->trip)
+                                        <div class="absolute top-2 left-2 bg-black/50 text-white text-xs px-2 py-1 rounded-full">
+                                            ✈️ {{ $album->trip->title }}
+                                        </div>
+                                    @endif
+                                </a>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="text-center py-12">
+                            <div class="text-6xl mb-4">📸</div>
+                            <p class="text-gray-500 mb-3">У вас пока нет фотоальбомов</p>
+                            <a href="{{ route('albums.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl hover:from-amber-600 hover:to-orange-600 transition-all transform hover:scale-105">
+                                <span>➕</span>
+                                <span>Создать первый альбом</span>
+                            </a>
+                        </div>
+                    @endif
+                </div>
+
+
             </div>
         </div>
 
-        <!-- Вдохновляющая цитата -->
+        <!-- ==================== ВДОХНОВЛЯЮЩАЯ ЦИТАТА ==================== -->
         <div class="mt-8 text-center">
             <div class="inline-block bg-white/80 backdrop-blur-sm rounded-full px-6 py-3 shadow-md hover:shadow-lg transition-all">
                 <p class="text-gray-600 text-sm">
@@ -206,10 +269,9 @@
     </div>
 </div>
 
-<!-- Модальное окно подтверждения выхода -->
+<!-- ==================== МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ВЫХОДА ==================== -->
 <div id="logoutModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4 transition-all duration-300">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full transform transition-all duration-300 scale-95 opacity-0 modal-content">
-        <!-- Заголовок -->
         <div class="bg-gradient-to-r from-red-500 to-red-600 rounded-t-2xl p-6">
             <div class="flex items-center gap-4">
                 <div class="w-14 h-14 bg-white/20 rounded-full flex items-center justify-center text-2xl">
@@ -222,7 +284,6 @@
             </div>
         </div>
 
-        <!-- Тело -->
         <div class="p-6">
             <div class="bg-amber-50 rounded-xl p-4 mb-6 border border-amber-200">
                 <div class="flex gap-3">
@@ -251,7 +312,6 @@
             </div>
         </div>
 
-        <!-- Подсказка -->
         <div class="p-4 bg-gray-50 rounded-b-2xl text-center">
             <p class="text-xs text-gray-400">
                 ✨ Вы всегда сможете войти снова в любой момент

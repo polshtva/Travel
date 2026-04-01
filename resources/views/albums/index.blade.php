@@ -1,7 +1,7 @@
 @extends('layout.main')
 
 @section('title')
-    Фотоальбомы - {{ $trip->title }} - Travel Notes
+    Мои фотоальбомы - Travel Notes
 @endsection
 
 @section('content')
@@ -11,17 +11,12 @@
             <div class="bg-gradient-to-r from-amber-400 via-orange-500 to-amber-400 px-8 py-6">
                 <div class="flex justify-between items-center">
                     <div>
-                        <div class="flex items-center gap-3">
-                            <a href="{{ route('trips.show', $trip) }}" class="text-white/80 hover:text-white">
-                                ← Назад
-                            </a>
-                            <h1 class="text-2xl font-bold text-white">
-                                📸 Фотоальбомы: {{ $trip->title }}
-                            </h1>
-                        </div>
-                        <p class="text-amber-100 mt-1">Все воспоминания о путешествии</p>
+                        <h1 class="text-2xl font-bold text-white">
+                            📸 Мои фотоальбомы
+                        </h1>
+                        <p class="text-amber-100 mt-1">Все ваши воспоминания в одном месте</p>
                     </div>
-                    <a href="{{ route('albums.create', $trip) }}"
+                    <a href="{{ route('albums.create') }}"
                        class="px-5 py-2.5 bg-white/20 hover:bg-white/30 text-white rounded-xl transition-all font-medium">
                         + Новый альбом
                     </a>
@@ -32,7 +27,7 @@
                 @if($albums->count() > 0)
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         @foreach($albums as $album)
-                            <a href="{{ route('albums.show', [$trip, $album]) }}"
+                            <a href="{{ route('albums.show', $album) }}"
                                class="group bg-white border border-gray-200 rounded-2xl overflow-hidden hover:shadow-xl transition-all hover:border-amber-300">
                                 <div class="aspect-video bg-gray-200 relative">
                                     <img src="{{ $album->cover_url }}"
@@ -41,6 +36,11 @@
                                     <div class="absolute bottom-3 right-3 bg-black/60 text-white text-sm px-2 py-1 rounded-full">
                                         📷 {{ $album->photos_count }} {{ trans_choice('фото|фотографии|фотографий', $album->photos_count) }}
                                     </div>
+                                    @if($album->trip)
+                                        <div class="absolute top-3 left-3 bg-black/60 text-white text-xs px-2 py-1 rounded-full">
+                                            ✈️ {{ $album->trip->title }}
+                                        </div>
+                                    @endif
                                 </div>
                                 <div class="p-4">
                                     <h3 class="font-bold text-gray-800 text-lg group-hover:text-amber-600 transition-colors">
@@ -59,8 +59,8 @@
                 @else
                     <div class="text-center py-16">
                         <div class="text-8xl mb-4">📸</div>
-                        <p class="text-gray-500 text-lg mb-4">У этого путешествия пока нет альбомов</p>
-                        <a href="{{ route('albums.create', $trip) }}"
+                        <p class="text-gray-500 text-lg mb-4">У вас пока нет фотоальбомов</p>
+                        <a href="{{ route('albums.create') }}"
                            class="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl hover:from-amber-600 hover:to-orange-600 transition-all">
                             <span>➕</span>
                             <span>Создать первый альбом</span>

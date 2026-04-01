@@ -1,41 +1,52 @@
 <?php
 
-use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\PhotoController;
 use App\Http\Controllers\TripController;
+use App\Http\Controllers\AlbumController;
+use App\Http\Controllers\PhotoController;
 use Illuminate\Support\Facades\Route;
 
-// get запрос открытия станицы с авторизации
-Route::get('/', [AuthController::class, 'index'])->name("login");
+// ==================== ПУБЛИЧНЫЕ МАРШРУТЫ (НЕ ТРЕБУЮТ АВТОРИЗАЦИИ) ====================
 
-Route::post("post-login", [AuthController::class, 'postLogin'])->name('login.post');
+// Главная страница (авторизация)
+Route::get('/', [AuthController::class, 'index'])->name('login');
 
-Route::get('reg',  [AuthController::class, 'registeration'])->name("register");
+// Обработка входа
+Route::post('post-login', [AuthController::class, 'postLogin'])->name('login.post');
 
- Route::post('post-reg',  [AuthController::class, 'postRegisteration'])->name("register.post");
+// Страница регистрации
+Route::get('reg', [AuthController::class, 'registeration'])->name('register');
 
- Route::get('dashboard', [AuthController::class, 'dashboard'])->name("dashboard");
+// Обработка регистрации
+Route::post('post-reg', [AuthController::class, 'postRegisteration'])->name('register.post');
 
-Route::post('logout', [AuthController::class, 'logout'])->name("logout");
+// ==================== ЗАЩИЩЕННЫЕ МАРШРУТЫ (ТРЕБУЮТ АВТОРИЗАЦИЮ) ====================
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('/dashboard', function () {
-        return view('auth.dashboard');
-    })->name('dashboard');
 
-    // Маршруты для путешествий
+    // Дашборд (личный кабинет)
+    Route::get('dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
+
+    // Выход из системы
+    Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+
+    // ==================== МАРШРУТЫ ДЛЯ ПУТЕШЕСТВИЙ ====================
+    // Все CRUD операции для путешествий
     Route::resource('trips', TripController::class);
-});
-Route::resource('trips', TripController::class);
 
-  // Маршруты для альбомов (вложенные в путешествия)
-    Route::prefix('trips/{trip}')->group(function () {
-        Route::resource('albums', AlbumController::class);
+    // ==================== МАРШРУТЫ ДЛЯ АЛЬБОМОВ (ВЛОЖЕННЫЕ) ====================
+    // Альбомы привязаны к конкретному путешествию
 
-        // Маршруты для фото (вложенные в альбомы)
-        Route::prefix('albums/{album}')->group(function () {
-            Route::resource('photos', PhotoController::class)->except(['index', 'show']);
-            Route::get('photos/create', [PhotoController::class, 'create'])->name('photos.create');
+        Route::middleware(['auth'])->group(function () {
+            Route::get('/dashboard', function () {
+                return view('auth.dashboard');
+            })->name('dashboard');
+
+            Route::resource('trips', TripController::class);
+            Route::resource('albums', AlbumController::class);
+
+            Route::post('albums/{album}/photos', [PhotoController::class, 'store'])->name('photos.store');
+            Route::delete('photos/{photo}', [PhotoController::class, 'destroy'])->name('photos.destroy');
         });
-    });
+
+});
