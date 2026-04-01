@@ -1,0 +1,67 @@
+/* resources/css/app.css */
+@import "tailwindcss";
+
+@layer components {
+    /* Базовый input */
+    .input-base {
+        @apply w-full px-4 py-3 border rounded-xl focus:outline-none transition-all duration-200;
+        @apply bg-white/80 backdrop-blur-sm border-gray-200;
+        @apply focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30;
+        @apply placeholder:text-gray-400 text-gray-700;
+    }
+
+    /* Input с ошибкой */
+    .input-error {
+        @apply border-red-400 focus:border-red-400 focus:ring-red-400/30 bg-red-50/50;
+    }
+
+    /* Основная кнопка */
+    .btn-primary {
+        @apply w-full py-3 px-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold rounded-xl;
+        @apply hover:from-amber-600 hover:to-orange-600 transition-all duration-200;
+        @apply transform hover:scale-[1.02] active:scale-95;
+        @apply shadow-md hover:shadow-lg;
+    }
+
+    /* Карточка формы */
+    .form-card {
+        @apply bg-white/90 backdrop-blur-md rounded-2xl shadow-2xl p-8 w-full max-w-md;
+        @apply border border-white/20;
+    }
+
+    /* Заголовок */
+    .travel-title {
+        @apply text-3xl font-bold text-center mb-2;
+        @apply bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent;
+    }
+
+    /* Лейбл */
+    .travel-label {
+        @apply block text-sm font-medium text-gray-700 mb-2;
+    }
+
+    /* Чекбокс */
+    .travel-checkbox {
+        @apply w-4 h-4 text-amber-500 border-gray-300 rounded focus:ring-amber-500;
+    }
+
+    /* Ссылки */
+    .travel-link {
+        @apply text-amber-600 hover:text-amber-700 font-medium transition-colors;
+    }
+
+    /* Текст ошибки */
+    .error-text {
+        @apply mt-1 text-sm text-red-500;
+    }
+
+    /* Алерт ошибки */
+    .alert-danger {
+        @apply p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl;
+    }
+
+    /* Фон градиент */
+    .travel-bg {
+        @apply bg-gradient-to-br from-sky-400 via-amber-100 to-orange-200;
+    }
+}
